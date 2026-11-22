@@ -4,7 +4,7 @@ from aiogram.types import FSInputFile
 import botScripts.orario as orario
 import logging
 from resources.constants.commands import *
-from botScripts.classDataHandler import ClassDataHandler, is_class_supported, is_user_admin
+from botScripts.classDataHandler import ClassDataHandler, is_class_supported, is_user_admin, get_user_class
 
 VERSION = "0.6.0beta"
 GETCLASSESCOMANDS = [TODAYCLASSES, TOMORROWCLASSES, GETCLASSESFORDAY]
@@ -12,7 +12,7 @@ GETCLASSESCOMANDS = [TODAYCLASSES, TOMORROWCLASSES, GETCLASSESFORDAY]
 logger = logging.getLogger(__name__)
 
 dH = ClassDataHandler()
-getClass = dH.get_user_class
+getClass = get_user_class
 
 async def command_handler(message: aio_types.Message):
     command_args = (message.text or "").strip().lower().split()
@@ -109,7 +109,8 @@ async def command_handler(message: aio_types.Message):
             day = command_args[1]
             if len(command_args) > 2 and is_class_supported(command_args[2].upper()):
                 class_=command_args[2].upper()
-            else: class_=user_class
+            else:
+                class_=user_class
             day_num, full_day_name = orario.get_day_from_string(day)
             if  day_num != -1:
                 text = (f"L'orario della {class_} per {full_day_name} è:\n"

@@ -31,16 +31,11 @@ class ClassDataHandler:
                 logging.error(f"{USERCLASSES} Corrupted!!!!!")
                 self.usersClassesJson = {}
 
-    def get_user_class(self, user_chat_id: int) -> str | None:
-        myC.execute(
-            "SELECT classeUtente FROM users WHERE telegramID = %s",
-            (user_chat_id,),
-        )
-        row = myC.fetchone()
-        return row[0] if row else None
+
 
     def set_user_class(self, user_chat_id: int, user_class: str):
-        if self.get_user_class(user_chat_id) is None:
+        user_class = user_class.upper()
+        if get_user_class(user_chat_id) is None:
             print("INSERTING USER")
             now=datetime.datetime.now().strftime("%Y-%m-%d")
             myC.execute(
@@ -55,7 +50,16 @@ class ClassDataHandler:
             )
         mydb.commit()
 
-def is_class_supported(user_class: str):
+def get_user_class(user_chat_id: int) -> str | None:
+    myC.execute(
+        "SELECT classeUtente FROM users WHERE telegramID = %s",
+        (user_chat_id,),
+    )
+    row = myC.fetchone()
+    return str(row[0]) if row else None
+
+def is_class_supported(user_class: str) -> bool:
+    user_class=user_class.upper()
     with open(SUPPORTEDCLASSES) as f:
         supported_classes = json.load(f)
         return user_class in supported_classes
