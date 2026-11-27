@@ -86,7 +86,7 @@ def has_class(message: aio_types.Message) -> bool:
         return False
     return True
 
-def get_username(message_chat: aio_types.Message.chat) -> str:
+def get_username(message_chat: aio_types.Chat) -> str:
     return message_chat.first_name
 
 @dispatcher.message(Command("buongiorno"))
@@ -170,9 +170,6 @@ async def get_classes_for_day(message: aio_types.Message) -> None:
         f"L'orario della {class_to_show} per {full_day_name} è:\n"
         f"{get_for_day(class_to_show, day_num)}"
     )
-
-
-
 
 @dispatcher.message()
 async def message_handler(message: aio_types.Message):
