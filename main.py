@@ -8,7 +8,7 @@ from aiogram.filters import Command
 from aiogram.client.session.aiohttp import AiohttpSession
 import launcher.settingParser as sP
 from filepaths import LOGSFOLDER
-from botScripts.classDataHandler import ClassDataHandler, is_class_supported, get_user_class
+from botScripts.classDataHandler import is_class_supported, get_user_class, set_user_class
 from botScripts.orario import get_for_day, get_day_from_string
 
 VERSION = "0.6.0beta"
@@ -19,8 +19,6 @@ if botToken is None:
     sP.write_setting("token", botToken)
 else:
     print("Bot Token is set in settings, to change it modify launcher\\settings.json: \"token\": \"<YOUR TOKEN>\"")
-
-dH= ClassDataHandler()
 
 session = AiohttpSession()
 dispatcher = aiogram.Dispatcher()
@@ -63,7 +61,7 @@ async def set_class(message: aio_types.Message) -> None:
     command_args = (message.text or "").strip().lower().split()
     if len(command_args)==2:
         if is_class_supported(command_args[1]):
-            dH.set_user_class(message.chat.id, command_args[1])
+            set_user_class(message.chat.id, command_args[1])
             await message.answer(
                 f"Ok! La tua classe è stata impostata su {command_args[1]}\n"
             )

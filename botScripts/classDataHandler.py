@@ -15,40 +15,22 @@ mydb = mysql.connector.connect(
 )
 myC = mydb.cursor()
 
-class ClassDataHandler:
-    def __init__(self):
-        self.usersClassesJson = None
-        if not os.path.exists(USERCLASSES):
-            with open(USERCLASSES, "w") as f:
-                json.dump({}, f)
-        self.load_data()
-
-    def load_data(self):
-        with open(USERCLASSES, "r") as f:
-            try:
-                self.usersClassesJson = json.load(f)
-            except json.JSONDecodeError:
-                logging.error(f"{USERCLASSES} Corrupted!!!!!")
-                self.usersClassesJson = {}
-
-
-
-    def set_user_class(self, user_chat_id: int, user_class: str):
-        user_class = user_class.upper()
-        if get_user_class(user_chat_id) is None:
-            print("INSERTING USER")
-            now=datetime.datetime.now().strftime("%Y-%m-%d")
-            myC.execute(
-                "INSERT INTO `users` VALUES (%s,%s,%s,%s,%s)",
-                (user_chat_id,user_class,0,now,0),
-            )
-        else:
-            print("UPDATING USER")
-            myC.execute(
-                "UPDATE users SET classeUtente=%s WHERE telegramID=%s;",
-                (user_class, user_chat_id,),
-            )
-        mydb.commit()
+def set_user_class(self, user_chat_id: int, user_class: str):
+    user_class = user_class.upper()
+    if get_user_class(user_chat_id) is None:
+        print("INSERTING USER")
+        now=datetime.datetime.now().strftime("%Y-%m-%d")
+        myC.execute(
+            "INSERT INTO `users` VALUES (%s,%s,%s,%s,%s)",
+            (user_chat_id,user_class,0,now,0),
+        )
+    else:
+        print("UPDATING USER")
+        myC.execute(
+            "UPDATE users SET classeUtente=%s WHERE telegramID=%s;",
+            (user_class, user_chat_id,),
+        )
+    mydb.commit()
 
 def get_user_class(user_chat_id: int) -> str | None:
     myC.execute(
