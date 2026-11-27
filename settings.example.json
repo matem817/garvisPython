@@ -1,0 +1,9 @@
+//to be read from the settingParser, remove .example from name
+{
+    "token": "",
+    "dbusr": "",
+    "dbpsw": null,
+    "dbhost": "",
+    "dbname": ""
+
+}

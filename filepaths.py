@@ -14,7 +14,7 @@ LOGSFOLDER = RESOURCEDIR / "logs"
 USERSDATAFOLDER = RESOURCEDIR / "usersData"
 
 #####FILES#####
-SETTINGSFILE = LAUNCERDIR / "settings.json"
+SETTINGSFILE = PROJECTDIR / "settings.json"
 
 ORARIO = DATAFOLDER / "orario.json"
 SUPPORTEDCLASSES = DATAFOLDER / "supportedClasses.json"
