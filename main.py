@@ -75,9 +75,9 @@ async def set_class(message: aio_types.Message) -> None:
         "Andrebbe scritto così: /ic 4C\n"
     )
 
-def has_class(message: aio_types.Message) -> bool:
+async def has_class(message: aio_types.Message) -> bool:
     if get_user_class(message.chat.id) is None:
-        message.answer(
+        await message.answer(
             f"Per poter eseguire questo comando devo prima conoscere la tua classe. :D\n"
             f"Fai /ic <la tua classe> per impostarla. ^-^\n"
         )
@@ -89,7 +89,7 @@ def get_username(message_chat: aio_types.Chat) -> str:
 
 @dispatcher.message(Command("buongiorno"))
 async def get_today_classes(message: aio_types.Message) -> None:
-    if not has_class(message): return
+    if not await has_class(message): return
     command_args = (message.text or "").strip().lower().split()
     today = datetime.datetime.today().weekday()
     if len(command_args) == 1:
@@ -114,7 +114,7 @@ async def get_today_classes(message: aio_types.Message) -> None:
 
 @dispatcher.message(Command("orariodomani"))
 async def get_tomorrow_classes(message: aio_types.Message) -> None:
-    if not has_class(message): return
+    if not await has_class(message): return
     command_args = (message.text or "").strip().lower().split()
     tomorrow = (datetime.datetime.today().weekday() + 1) % 7
     if len(command_args) == 1:
@@ -139,7 +139,7 @@ async def get_tomorrow_classes(message: aio_types.Message) -> None:
 
 @dispatcher.message(Command("orarioper"))
 async def get_classes_for_day(message: aio_types.Message) -> None:
-    if not has_class(message): return
+    if not await has_class(message): return
     command_args = (message.text or "").strip().lower().split()
     if len(command_args)==1:
         await message.answer(
