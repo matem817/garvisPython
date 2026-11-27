@@ -1,4 +1,5 @@
 import pathlib as pl
+import os
 
 #####FOLDERS#####
 
@@ -10,7 +11,9 @@ RESOURCEDIR = PROJECTDIR / "resources"
 CONSTANTSDIR = RESOURCEDIR / "constants"
 
 DATAFOLDER = RESOURCEDIR / "data"
+
 LOGSFOLDER = RESOURCEDIR / "logs"
+os.makedirs(LOGSFOLDER, exist_ok=True)
 USERSDATAFOLDER = RESOURCEDIR / "usersData"
 
 #####FILES#####
