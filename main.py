@@ -92,22 +92,52 @@ def get_username(message_chat: aio_types.Message.chat) -> str:
 @dispatcher.message(Command("buongiorno"))
 async def get_today_classes(message: aio_types.Message) -> None:
     if not has_class(message): return
+    command_args = (message.text or "").strip().lower().split()
     today = datetime.datetime.today().weekday()
-    await message.answer(
-        f"Buongiorno {get_username(message.chat)}!\n"
-        f"L'orario di oggi è:\n"
-        f"{get_for_day(get_user_class(message.chat.id) or "", today)}"
-    )
+    if len(command_args) == 1:
+        await message.answer(
+            f"Buongiorno {get_username(message.chat)}!\n"
+            f"L'orario di oggi è:\n"
+            f"{get_for_day(get_user_class(message.chat.id) or "", today)}"
+        )
+    if len(command_args) > 1:
+        if is_class_supported(command_args[1].upper()):
+            class_to_show = command_args[1].upper()
+        else:
+            await message.answer(
+                f"Non conosco l'orario della classe inserita. x-x\n"
+            )
+            return
+        await message.answer(
+            f"Buongiorno {get_username(message.chat)}!\n"
+            f"L'orario di oggi per la {class_to_show} è:\n"
+            f"{get_for_day(class_to_show, today)}"
+        )
 
 @dispatcher.message(Command("orariodomani"))
 async def get_tomorrow_classes(message: aio_types.Message) -> None:
     if not has_class(message): return
+    command_args = (message.text or "").strip().lower().split()
     tomorrow = (datetime.datetime.today().weekday() + 1) % 7
-    await message.answer(
-        f"Ciao {get_username(message.chat)}!\n"
-        f"L'orario di domani sarà:\n"
-        f"{get_for_day(get_user_class(message.chat.id) or "", tomorrow)}"
-    )
+    if len(command_args) == 1:
+        await message.answer(
+            f"Ciao {get_username(message.chat)}!\n"
+            f"L'orario di domani sarà:\n"
+            f"{get_for_day(get_user_class(message.chat.id) or "", tomorrow)}"
+        )
+    if len(command_args) > 1:
+        if is_class_supported(command_args[1].upper()):
+            class_to_show = command_args[1].upper()
+        else:
+            await message.answer(
+                f"Non conosco l'orario della classe inserita. x-x\n"
+            )
+            return
+        await message.answer(
+            f"Ciao {get_username(message.chat)}!\n"
+            f"L'orario di domani per la {class_to_show} sarà:\n"
+            f"{get_for_day(class_to_show, tomorrow)}"
+        )
 
 @dispatcher.message(Command("orarioper"))
 async def get_classes_for_day(message: aio_types.Message) -> None:
