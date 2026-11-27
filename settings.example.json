@@ -1,9 +1,8 @@
-//to be read from the settingParser, remove .example from name
 {
     "token": "",
     "dbusr": "",
-    "dbpsw": null,
+    "dbpsw": "",
     "dbhost": "",
-    "dbname": ""
-
+    "dbname": "",
+    "DELETEME": "DELTE THIS ENTRY AND REMOVE .example FROM THIS FILE NAME TO USE IT"
 }
