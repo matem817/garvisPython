@@ -6,11 +6,9 @@ import datetime
 import aiogram.types as aio_types
 from aiogram.filters import Command
 from aiogram.client.session.aiohttp import AiohttpSession
-from botScripts.commandHandler import command_handler
 import launcher.settingParser as sP
-from debugger import Message
 from filepaths import LOGSFOLDER
-from botScripts.classDataHandler import ClassDataHandler, is_class_supported, is_user_admin, get_user_class
+from botScripts.classDataHandler import ClassDataHandler, is_class_supported, get_user_class
 from botScripts.orario import get_for_day, get_day_from_string
 
 VERSION = "0.6.0beta"
