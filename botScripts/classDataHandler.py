@@ -1,8 +1,7 @@
 import datetime
 import json
-import logging
-import os
-from filepaths import USERCLASSES, ADMINLIST, SUPPORTEDCLASSES
+
+from filepaths import SUPPORTEDCLASSES
 import mysql.connector
 import launcher.settingParser as sP
 
@@ -15,7 +14,7 @@ mydb = mysql.connector.connect(
 )
 myC = mydb.cursor()
 
-def set_user_class(self, user_chat_id: int, user_class: str):
+def set_user_class(user_chat_id: int, user_class: str):
     user_class = user_class.upper()
     if get_user_class(user_chat_id) is None:
         print("INSERTING USER")
