@@ -9,11 +9,10 @@ from aiogram.filters import Command
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.fsm.context import FSMContext
 from aiogram.types import ReplyKeyboardRemove
-
 import launcher.settingParser as sP
 from filepaths import LOGSFOLDER
-from botScripts.classDataHandler import is_class_supported, get_user_class, set_user_class
-from botScripts.orario import get_for_day, get_day_from_string
+from botScripts.classDataHandler import is_class_supported, get_user_class
+from botScripts.orario import get_for_day
 from botScripts.handlers import setClassHandler, classesForDayHandler
 
 VERSION = "0.6.0beta"
