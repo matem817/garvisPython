@@ -16,7 +16,7 @@ def get_day_from_string(day: str) -> tuple[int, str]:
 
 
 def get_for_day(class_: str, day: int) -> str:
-    classjson = orarioJson[class_]
+    classjson = orarioJson[class_.upper()]
     orario = classjson[weekDay[day]]
     out = ""
     for i in orario:
