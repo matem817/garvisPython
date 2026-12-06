@@ -74,13 +74,7 @@ async def help_message(message: aio_types.Message) -> None:
         f"Se a questi due comandi aggiungi una classe allora vedrai il suo orario\n"
         f"Es. /buongiorno 4C mostrerà l'orario per oggi della 4c\n\n"
         f"/orarioper : mostra l'orario che avrai in un gioano che specifichi tu\n"
-        f"i giorni vanno abbreviati alle loro prime 3 lettere.\n"
-        f"Es. /orarioper lun\n"
-        f"Se invece specifichi anche la classe (es. /orarioper lun 3c) verrà mostrato l'orario per quella classe.\n\n"
         f"/ic : imposta la classe a cui fai parte in modo che ti possa dare l'orario corretto\n"
-        f"Andrebbe usato così: /ic <la tua classe>\n\n"
-        f"Se vuoi ricevere notifiche sui nuovi aggiornamenti del mio codice entra in questo canale:\n"
-        f"https://t.me/+bab75uskl0xiMWZk\n"
         f"Attualmente la versione del mio codice è {VERSION}"
     )
 
