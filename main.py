@@ -4,12 +4,17 @@ import aiogram
 import asyncio
 import datetime
 import aiogram.types as aio_types
+from aiogram import Router
 from aiogram.filters import Command
 from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.fsm.context import FSMContext
+from aiogram.types import ReplyKeyboardRemove
+
 import launcher.settingParser as sP
 from filepaths import LOGSFOLDER
 from botScripts.classDataHandler import is_class_supported, get_user_class, set_user_class
 from botScripts.orario import get_for_day, get_day_from_string
+from botScripts.handlers import setClassHandler, classesForDayHandler
 
 VERSION = "0.6.0beta"
 
@@ -18,12 +23,35 @@ if botToken is None:
     botToken=input("Enter bot token: ")
     sP.write_setting("token", botToken)
 else:
-    print("Bot Token is set in settings, to change it modify launcher\\settings.json: \"token\": \"<YOUR TOKEN>\"")
+    print("Bot Token is set in settings, to change it modify settings.json: \"token\": \"<YOUR TOKEN>\"")
 
 session = AiohttpSession()
 dispatcher = aiogram.Dispatcher()
+baseRouter = Router()
 
-@dispatcher.message(Command("start"))
+dispatcher.include_routers(setClassHandler.router,classesForDayHandler.router, baseRouter)
+
+async def has_class(message: aio_types.Message) -> bool:
+    if get_user_class(message.chat.id) is None:
+        await message.answer(
+            f"Per poter eseguire questo comando devo prima conoscere la tua classe. :D\n"
+            f"Fai /ic per impostarla. ^-^\n"
+        )
+        return False
+    return True
+
+def get_username(message_chat: aio_types.Chat) -> str:
+    return message_chat.first_name or ""
+
+@dispatcher.message(Command("cancel"))
+async def cancel_prompt(message: aio_types.Message, state: FSMContext) -> None:
+    await state.clear()
+    await message.answer(
+        "Ok tutto annullato! :D",
+         reply_markup=ReplyKeyboardRemove()
+    )
+
+@baseRouter.message(Command("start"))
 async def start_message(message: aio_types.Message) -> None:
     await message.answer(
         f"Ciao {message.chat.full_name}!\n"
@@ -34,7 +62,7 @@ async def start_message(message: aio_types.Message) -> None:
         f"Per conoscere tutte le mie funzioni esegui /help\n"
     )
 
-@dispatcher.message(Command("help"))
+@baseRouter.message(Command("help"))
 async def help_message(message: aio_types.Message) -> None:
     await message.answer(
         f"Ciao {message.chat.full_name}!\n"
@@ -56,38 +84,9 @@ async def help_message(message: aio_types.Message) -> None:
         f"Attualmente la versione del mio codice è {VERSION}"
     )
 
-@dispatcher.message(Command("ic"))
-async def set_class(message: aio_types.Message) -> None:
-    command_args = (message.text or "").strip().lower().split()
-    if len(command_args)==2:
-        if is_class_supported(command_args[1]):
-            set_user_class(message.chat.id, command_args[1])
-            await message.answer(
-                f"Ok! La tua classe è stata impostata su {command_args[1]}\n"
-            )
-            return
-        await message.answer(
-            f" Non conosco l'orario della classe \"{command_args[1]}\" :/\n"
-        )
-        return
-    await message.answer(
-        "Sembra che tu non abbia inserito il comando correttamente. .-.\n"
-        "Andrebbe scritto così: /ic 4C\n"
-    )
 
-async def has_class(message: aio_types.Message) -> bool:
-    if get_user_class(message.chat.id) is None:
-        await message.answer(
-            f"Per poter eseguire questo comando devo prima conoscere la tua classe. :D\n"
-            f"Fai /ic <la tua classe> per impostarla. ^-^\n"
-        )
-        return False
-    return True
 
-def get_username(message_chat: aio_types.Chat) -> str:
-    return message_chat.first_name
-
-@dispatcher.message(Command("buongiorno"))
+@baseRouter.message(Command("buongiorno"))
 async def get_today_classes(message: aio_types.Message) -> None:
     if not await has_class(message): return
     command_args = (message.text or "").strip().lower().split()
@@ -112,7 +111,7 @@ async def get_today_classes(message: aio_types.Message) -> None:
             f"{get_for_day(class_to_show, today)}"
         )
 
-@dispatcher.message(Command("orariodomani"))
+@baseRouter.message(Command("orariodomani"))
 async def get_tomorrow_classes(message: aio_types.Message) -> None:
     if not await has_class(message): return
     command_args = (message.text or "").strip().lower().split()
@@ -137,43 +136,13 @@ async def get_tomorrow_classes(message: aio_types.Message) -> None:
             f"{get_for_day(class_to_show, tomorrow)}"
         )
 
-@dispatcher.message(Command("orarioper"))
-async def get_classes_for_day(message: aio_types.Message) -> None:
-    if not await has_class(message): return
-    command_args = (message.text or "").strip().lower().split()
-    if len(command_args)==1:
-        await message.answer(
-                    f"La sintassi del comando sembra essere sbagliata. x-x\n"
-                    f"Andrebbe usato così: /orarioper <lun, mar, mer...>\n"
-                    f"es.: /orarioper lun\n")
-        return
-    day_num, full_day_name = get_day_from_string(command_args[1])
-    if day_num == -1:
-        await message.answer(
-            f"Il giorno inserito non sembra essere valido. u.u\n"
-            f"I giorni della settimana vanno abbreviati alle prime 3 lettere. :3\n"
-        )
-        return
-    class_to_show = get_user_class(message.chat.id)
-    if len(command_args)>2:
-        if is_class_supported(command_args[2].upper()):
-            class_to_show=command_args[2].upper()
-        else:
-            await message.answer(
-                f"Non conosco l'orario della classe inserita. x-x\n"
-            )
-            return
 
-    await message.answer(
-        f"L'orario della {class_to_show} per {full_day_name} è:\n"
-        f"{get_for_day(class_to_show, day_num)}"
-    )
-
-@dispatcher.message()
+@baseRouter.message()
 async def message_handler(message: aio_types.Message):
     await message.answer(
         "Scusa ma non capisco il tuo messaggio. :c\n"
-        "Fai /help per una lista dei comandi disponibili. :D"
+        "Fai /help per una lista dei comandi disponibili. :D",
+        reply_markup=ReplyKeyboardRemove(),
     )
 
 async def main() -> None:
