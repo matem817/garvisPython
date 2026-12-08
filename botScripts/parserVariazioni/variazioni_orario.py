@@ -166,7 +166,12 @@ class ManageVariazioni:
 
 def pretty_print(variazioni) -> str:
     message=f"Variazioni d'orario:\n"
+    last_hour=""
     for i in variazioni:
-        message+=f"{i["ora"]} Ora: {i["docente_sostituente"]} ({i['titolo']})\n"
+        if last_hour != i["ora"]:
+            message += f"{i["ora"]} Ora: ({i['titolo']})\n"
+        message+=(f"    Manca:{i["docente_assente"]}\n"
+                  f"    Sostituisce:{i["docente_sostituente"]}\n")
+        last_hour=i["ora"]
     return message
 
