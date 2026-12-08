@@ -1,8 +1,10 @@
 import re
-import sys
-import json
+import threading
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from io import BytesIO
+from random import randint
+
 from botScripts.parserVariazioni.classevivaAPI import Session
 import pdfplumber
 
@@ -27,7 +29,7 @@ class Variazioni:
     var_date: datetime
     data: dict
 
-def leggi_variazioni(percorso_pdf: str) -> Variazioni:
+def leggi_variazioni(byte_stream_pdf: BytesIO) -> Variazioni:
     """
     Legge il PDF delle variazioni d'orario e restituisce un dict
     {numero_riga: {ora, docente_assente, classe, docente_sostituente, titolo}}.
@@ -46,7 +48,7 @@ def leggi_variazioni(percorso_pdf: str) -> Variazioni:
     ultimo = {c: None for c in EREDITABILI}
     nuovo_gruppo = True
 
-    with pdfplumber.open(percorso_pdf) as pdf:
+    with pdfplumber.open(byte_stream_pdf) as pdf:
         data_var = leggi_data(pdf)
         for pagina in pdf.pages:
             for tabella in pagina.extract_tables():
@@ -86,20 +88,62 @@ def leggi_variazioni(percorso_pdf: str) -> Variazioni:
     return Variazioni(var_date=data_var, data=righe)
 
 class ManageVariazioni:
-    def __init__(self):
-        self.loaded: list[Variazioni]=[]
+    def __init__(self, classeviva_session: Session):
+        self._loaded: list[Variazioni]=[]
+        self._session= classeviva_session
+        self._stop_updating= threading.Event()
+        self._oldvar=[]
+        self._thread=None
+
+    def start(self):
+        self._stop_updating.clear()
+        self._thread = threading.Thread(target=self.fetching_thread, daemon=True)
+        self._thread.start()
+        return self._thread
+
+    def stop(self):
+        self._stop_updating.set()
+        if self._thread:
+            self._thread.join()
 
     def clean_loaded(self):
         today = date.today()
-        self.loaded = [i for i in self.loaded if i.var_date.date() >= today]
+        self._loaded = [i for i in self._loaded if i.var_date.date() >= today]
+
+    def fetch_variazioni(self):
+        yesterday = date.today() - timedelta(days=1)
+        bacheca = self._session.get_bacheca()
+        variazioni_orario = []
+        for i in bacheca["items"]:
+            if "variazioni orario" in i["cntTitle"].lower():
+                if date.fromisoformat(i["pubDT"]) < yesterday:
+                    break
+                    #classeviva restituisce in orine cronologico, se troviamo una data minore a ieri tutte
+                    #quelle dopo saranno antecedenti al nostro filtro
+                    #su questa condizione si basa tutta la logica quindi spero sia vera e che classeviva
+                    #non si giri male e cambi tutto
+                variazioni_orario.append(i)
+
+        if self._oldvar == variazioni_orario:
+            return
+        self._oldvar=variazioni_orario
+        for i in variazioni_orario:
+            file=self._session.get_attachment(i["pubId"], 1)
+            self.load_file(leggi_variazioni(file))
+
+    def fetching_thread(self):
+        while not self._stop_updating:
+            self.fetch_variazioni()
+            if self._stop_updating.wait(900 + randint(0, 100)):
+                break
 
     def load_file(self, variazioni: Variazioni):
-        self.loaded.append(variazioni)
+        self._loaded.append(variazioni)
         self.clean_loaded()
 
     def get_var_for_class(self, day: date, _class: str):
         data: Variazioni.data = None
-        for i in self.loaded:
+        for i in self._loaded:
             if i.var_date.date() == day:
                 data = i.data
                 break
@@ -117,7 +161,3 @@ def pretty_print(variazioni) -> str:
         message+=f"{i["ora"]} Ora: {i["docente_sostituente"]} ({i['titolo']})\n"
     return message
 
-if __name__ == "__main__":
-    percorso = sys.argv[1] if len(sys.argv) > 1 else "file0.pdf"
-    risultato = leggi_variazioni(percorso)
-    print(json.dumps(risultato, ensure_ascii=False, indent=2))
