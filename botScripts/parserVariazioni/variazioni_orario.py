@@ -135,7 +135,6 @@ class ManageVariazioni:
         for i in variazioni_orario:
             file=self._session.get_attachment(i["pubId"], 1)
             varObj = leggi_variazioni(BytesIO(file))
-            print(varObj)
             self.load_file(varObj)
 
 
