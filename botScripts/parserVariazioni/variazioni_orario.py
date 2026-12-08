@@ -1,3 +1,4 @@
+import logging
 import re
 import threading
 from dataclasses import dataclass
@@ -7,6 +8,8 @@ from random import randint
 
 from botScripts.parserVariazioni.classevivaAPI import Session
 import pdfplumber
+
+logger = logging.getLogger(__name__)
 
 MESI = {"gennaio": 1, "febbraio": 2, "marzo": 3, "aprile": 4, "maggio": 5,
         "giugno": 6, "luglio": 7, "agosto": 8, "settembre": 9, "ottobre": 10,
@@ -107,16 +110,17 @@ class ManageVariazioni:
             self._thread.join()
 
     def clean_loaded(self):
-        today = date.today()
-        self._loaded = [i for i in self._loaded if i.var_date.date() >= today]
+        threshold_date = date.today() - timedelta(days=2)
+        self._loaded = [i for i in self._loaded if i.var_date.date() >= threshold_date]
 
     def fetch_variazioni(self):
         yesterday = date.today() - timedelta(days=1)
+        logging.debug(yesterday)
         bacheca = self._session.get_bacheca()
         variazioni_orario = []
         for i in bacheca["items"]:
             if "variazioni orario" in i["cntTitle"].lower():
-                if date.fromisoformat(i["pubDT"]) < yesterday:
+                if datetime.fromisoformat(i["pubDT"]).date() < yesterday:
                     break
                     #classeviva restituisce in orine cronologico, se troviamo una data minore a ieri tutte
                     #quelle dopo saranno antecedenti al nostro filtro
@@ -126,15 +130,21 @@ class ManageVariazioni:
 
         if self._oldvar == variazioni_orario:
             return
+        logging.info("Found new variazioni")
         self._oldvar=variazioni_orario
         for i in variazioni_orario:
             file=self._session.get_attachment(i["pubId"], 1)
-            self.load_file(leggi_variazioni(file))
+            varObj = leggi_variazioni(BytesIO(file))
+            print(varObj)
+            self.load_file(varObj)
+
 
     def fetching_thread(self):
-        while not self._stop_updating:
+        logging.info("Schedule changes fetchin thread started")
+        while not self._stop_updating.is_set():
             self.fetch_variazioni()
             if self._stop_updating.wait(900 + randint(0, 100)):
+                logging.info("schedule changes fetchin thread stopped")
                 break
 
     def load_file(self, variazioni: Variazioni):
@@ -156,7 +166,7 @@ class ManageVariazioni:
         return class_var
 
 def pretty_print(variazioni) -> str:
-    message=f"Variazioni di oggi:\n"
+    message=f"Variazioni d'orario:\n"
     for i in variazioni:
         message+=f"{i["ora"]} Ora: {i["docente_sostituente"]} ({i['titolo']})\n"
     return message
