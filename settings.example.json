@@ -4,5 +4,8 @@
     "dbpsw": "",
     "dbhost": "",
     "dbname": "",
+    "enableFetchingOfScheduleVar": false,
+    "clvusr": "",
+    "clvpsw": "",
     "DELETEME": "DELTE THIS ENTRY AND REMOVE .example FROM THIS FILE NAME TO USE IT"
 }
