@@ -90,7 +90,6 @@ class ManageVariazioni:
         self.loaded: list[Variazioni]=[]
 
     def clean_loaded(self):
-        return #TODO REMOVE BEFORE PRODUCTION
         today = date.today()
         self.loaded = [i for i in self.loaded if i.var_date.date() >= today]
 
