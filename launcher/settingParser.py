@@ -13,6 +13,9 @@ class ReadSettings:
             self.dbusr = self.SETTINGS["dbusr"] or None
             self.dbhost = self.SETTINGS["dbhost"] or None
             self.dbname = self.SETTINGS["dbname"] or None
+            self.enableFetchingOfScheduleVar = self.SETTINGS["enableFetchingOfScheduleVar"] or None
+            self.clvusr = self.SETTINGS["clvusr"] or None
+            self.clvpsw = self.SETTINGS["clvpsw"] or None
 
 
 def write_setting(setting, value):
