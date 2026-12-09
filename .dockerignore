@@ -1,0 +1,11 @@
+.venv
+__pycache__/
+*.py[cod]
+/resources/userClasses.json
+/botScripts/__pycache__
+/resources/constants/__pycache__
+
+/resources/logs/*
+/resources/usersData/*
+/launcher/settings.json
+settings.json

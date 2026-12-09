@@ -1,2 +1,4 @@
-aiogram~=3.31.0
-mysql-connector-python
+aiogram~=3.34.0
+mysql-connector-python~=26.10.0
+requests~=2.34.0
+pdfplumber~=0.11.0

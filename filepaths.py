@@ -1,4 +1,5 @@
 import pathlib as pl
+import os
 
 #####FOLDERS#####
 
@@ -10,11 +11,13 @@ RESOURCEDIR = PROJECTDIR / "resources"
 CONSTANTSDIR = RESOURCEDIR / "constants"
 
 DATAFOLDER = RESOURCEDIR / "data"
+
 LOGSFOLDER = RESOURCEDIR / "logs"
+os.makedirs(LOGSFOLDER, exist_ok=True)
 USERSDATAFOLDER = RESOURCEDIR / "usersData"
 
 #####FILES#####
-SETTINGSFILE = LAUNCERDIR / "settings.json"
+SETTINGSFILE = PROJECTDIR / "settings.json"
 
 ORARIO = DATAFOLDER / "orario.json"
 SUPPORTEDCLASSES = DATAFOLDER / "supportedClasses.json"
