@@ -25,18 +25,15 @@ class Session:
         response_json = auth.json()
         self.userid = response_json["data"]["auth"]["accountInfo"]["id"]
 
-    def chek_session(self):
-        r=self.session.get(CVVURL + "/rest/w1/xauth/myportfolio")
-        if r.status_code == 401:
-            self.start_session()
-
     def get_bacheca(self):
-        self.chek_session()
         r=self.session.get(CVVURL + f"/rest/w1/students/{self.userid}/noticeboard")
         return r.json()
 
+    def read_circolare(self, pubId):
+        r=self.session.post(CVVURL + f"/rest/w1/students/{self.userid}/noticeboard/read/CF/{pubId}/101")
+
     def get_attachment(self, pubId, attachNum):
-        self.chek_session()
+        self.read_circolare(pubId)
         r=self.session.get(CVVURL + f"/rest/w1/students/{self.userid}/noticeboard/attach/CF/{pubId}/{attachNum}")
         print(r.status_code)
         return r.content
