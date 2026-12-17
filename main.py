@@ -27,7 +27,7 @@ logging.basicConfig(level=logging.DEBUG,
                     ]
                     )
 
-VERSION = "0.6.0beta"
+VERSION = "0.6.1beta"
 
 botToken=sP.ReadSettings().token
 if botToken is None:
@@ -88,7 +88,7 @@ async def help_message(message: aio_types.Message) -> None:
         f"/orariodomani: mostra le materie che avrai in orario domani\n\n"
         f"Se a questi due comandi aggiungi una classe allora vedrai il suo orario\n"
         f"Es. /buongiorno 4C mostrerà l'orario per oggi della 4c\n\n"
-        f"/orarioper : mostra l'orario che avrai in un gioano che specifichi tu\n"
+        f"/orarioper : mostra l'orario che avrai in un giorno che specifichi tu\n"
         f"/ic : imposta la classe a cui fai parte in modo che ti possa dare l'orario corretto\n"
         f"Attualmente la versione del mio codice è {VERSION}"
     )
